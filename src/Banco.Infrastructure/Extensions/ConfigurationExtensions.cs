@@ -1,6 +1,7 @@
 using Banco.Application.Configurations;
 using Banco.Application.Interfaces;
 using Banco.Infrastructure.Bcra;
+using Banco.Infrastructure.Data;
 using Banco.Infrastructure.Repositories;
 using Banco.Infrastructure.Services;
 using Dapper;
@@ -22,6 +23,10 @@ public static class ConfigurationExtensions
     {
         // Dapper mapea columnas snake_case (created_at) a propiedades PascalCase (CreatedAt).
         DefaultTypeMap.MatchNamesWithUnderscores = true;
+
+        // SQLite devuelve los DECIMAL como entero o real según el valor guardado;
+        // este handler los normaliza a decimal para que el mapeo no falle.
+        SqlMapper.AddTypeHandler(new SqliteDecimalTypeHandler());
 
         // Options (Options Pattern).
         services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.Key));
