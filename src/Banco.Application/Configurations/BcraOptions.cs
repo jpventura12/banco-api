@@ -14,6 +14,9 @@ public class BcraOptions
     /// <summary>Timeout por intento, en segundos.</summary>
     public int TimeoutSeconds { get; set; } = 5;
 
+    /// <summary>Cantidad de reintentos ante fallas transitorias (§11).</summary>
+    public int RetryCount { get; set; } = 3;
+
     /// <summary>Cantidad de fallas consecutivas que abren el circuito.</summary>
     public int CircuitBreakerFailures { get; set; } = 5;
 
