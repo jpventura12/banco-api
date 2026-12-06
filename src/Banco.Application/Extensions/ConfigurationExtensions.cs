@@ -14,6 +14,7 @@ public static class ConfigurationExtensions
     {
         return services
             .AddScoped<IClientesService, ClientesService>()
-            .AddScoped<ICuentasService, CuentasService>();
+            .AddScoped<ICuentasService, CuentasService>()
+            .AddScoped<IRequestContext, RequestContext>();
     }
 }

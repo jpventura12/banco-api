@@ -6,8 +6,9 @@ obj/
 *.suo
 TestResults/
 logs/
-data/*.db
-data/*.db-*
+*.db
+*.db-shm
+*.db-wal
 *.db-journal
 
 # Docs de estudio/defensa (no van al repo)
