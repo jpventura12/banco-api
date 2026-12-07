@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Text.Json;
 using Banco.Api.Helpers;
 using Banco.Application.Interfaces;
 using Banco.Application.Models;
@@ -29,10 +31,14 @@ public class ClientesController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Listar()
     {
+        var sw = Stopwatch.StartNew();
         _requestContext.TrackingNumber = Utiles.GetTrackingNumber(HttpContext);
         _logger.LogInformation("Solicitud recibida - listar clientes");
 
         var clientes = await _clientesService.ListarAsync();
+
+        _logger.LogInformation("Solicitud completada en {Ms} ms - listar clientes", sw.ElapsedMilliseconds);
+        _logger.LogDebug("Respuesta enviada: {Response}", JsonSerializer.Serialize(clientes));
         return Ok(clientes);
     }
 
@@ -42,10 +48,14 @@ public class ClientesController : ControllerBase
     [HttpGet("{cuit}")]
     public async Task<IActionResult> ObtenerPorCuit([FromRoute][Cuit] string cuit)
     {
+        var sw = Stopwatch.StartNew();
         _requestContext.TrackingNumber = Utiles.GetTrackingNumber(HttpContext);
         _logger.LogInformation("Solicitud recibida - cliente por CUIT {Cuit}", cuit);
 
         var cliente = await _clientesService.ObtenerPorCuitAsync(cuit.Trim());
+
+        _logger.LogInformation("Solicitud completada en {Ms} ms - cliente por CUIT {Cuit}", sw.ElapsedMilliseconds, cuit);
+        _logger.LogDebug("Respuesta enviada: {Response}", JsonSerializer.Serialize(cliente));
         return Ok(cliente);
     }
 }

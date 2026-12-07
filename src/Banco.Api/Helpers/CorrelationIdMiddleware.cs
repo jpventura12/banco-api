@@ -19,7 +19,8 @@ public class CorrelationIdMiddleware
 
     public async Task Invoke(HttpContext context)
     {
-        var correlationId = context.Items[HeaderKey]?.ToString();
+        // Lee el header X-Correlation-ID entrante (§12); si no viene, genera un GUID nuevo.
+        var correlationId = context.Request.Headers[HeaderKey].FirstOrDefault();
         if (string.IsNullOrWhiteSpace(correlationId))
         {
             correlationId = Guid.NewGuid().ToString();

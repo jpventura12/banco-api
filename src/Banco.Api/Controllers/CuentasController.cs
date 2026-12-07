@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Text.Json;
 using Banco.Api.Helpers;
 using Banco.Application.Interfaces;
 using Banco.Application.Models;
@@ -29,10 +31,14 @@ public class CuentasController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> ObtenerConMovimientos(int id)
     {
+        var sw = Stopwatch.StartNew();
         _requestContext.TrackingNumber = Utiles.GetTrackingNumber(HttpContext);
         _logger.LogInformation("Solicitud recibida - cuenta {Id} con movimientos", id);
 
         var cuenta = await _cuentasService.ObtenerConMovimientosAsync(id);
+
+        _logger.LogInformation("Solicitud completada en {Ms} ms - cuenta {Id} con movimientos", sw.ElapsedMilliseconds, id);
+        _logger.LogDebug("Respuesta enviada: {Response}", JsonSerializer.Serialize(cuenta));
         return Ok(cuenta);
     }
 }

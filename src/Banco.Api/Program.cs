@@ -1,7 +1,9 @@
+using System.Text.Json;
 using Banco.Api.Filters;
 using Banco.Api.Helpers;
 using Banco.Application.Extensions;
 using Banco.Infrastructure.Extensions;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
 using Serilog.Events;
@@ -64,7 +66,6 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
@@ -74,7 +75,23 @@ app.UseSwaggerUI();
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<ControllerLoggingMiddleware>();
 
-app.MapHealthChecks("health");
+app.MapHealthChecks("health", new HealthCheckOptions
+{
+    ResponseWriter = async (context, report) =>
+    {
+        context.Response.ContentType = "application/json";
+        await context.Response.WriteAsync(JsonSerializer.Serialize(new
+        {
+            status = report.Status.ToString(),
+            servicios = report.Entries.Select(e => new
+            {
+                servicio = e.Key,
+                estado = e.Value.Status.ToString(),
+                detalle = e.Value.Description
+            })
+        }));
+    }
+});
 app.MapControllers();
 
 app.Run();
