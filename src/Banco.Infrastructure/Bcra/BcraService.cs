@@ -56,7 +56,11 @@ public class BcraService : IBcraService
 
     private async Task<SituacionBcraDto> ConsultarSituacionAsync(string cuit)
     {
-        var response = await _httpClient.GetAsync($"centraldedeudores/v1.0/deudas/{cuit}");
+        var url = $"centraldedeudores/v1.0/deudas/{cuit}";
+        _logger.LogInformation("BCRA request: GET {Url}", url);
+
+        var response = await _httpClient.GetAsync(url);
+        _logger.LogInformation("BCRA response: {StatusCode} para GET {Url}", (int)response.StatusCode, url);
 
         // 404 = CUIT sin registros. Es un caso normal, no un error.
         if (response.StatusCode == HttpStatusCode.NotFound)

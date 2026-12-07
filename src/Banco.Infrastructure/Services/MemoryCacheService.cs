@@ -22,11 +22,11 @@ public class MemoryCacheService : ICacheService
     {
         if (_memoryCache.TryGetValue(key, out T? cached))
         {
-            _logger.LogDebug("Cache HIT para key: {Key}", key);
+            _logger.LogInformation("Cache HIT para key: {Key}", key);
             return cached;
         }
 
-        _logger.LogDebug("Cache MISS para key: {Key}. Invocando factory.", key);
+        _logger.LogInformation("Cache MISS para key: {Key}. Invocando factory.", key);
         T? result = await factory();
 
         if (result is not null)
@@ -37,7 +37,7 @@ public class MemoryCacheService : ICacheService
             };
 
             _memoryCache.Set(key, result, options);
-            _logger.LogDebug("Resultado almacenado en cache para key: {Key}. Expira en: {Expiration}", key, expiration);
+            _logger.LogInformation("Resultado almacenado en cache para key: {Key}. Expira en: {Expiration}", key, expiration);
         }
 
         return result;

@@ -30,14 +30,14 @@ public class ClienteRepository : BaseRepository, IClienteRepository
 
     public async Task<IEnumerable<Cliente>> ListarAsync()
     {
-        _logger.LogDebug("Listando clientes");
+        _logger.LogInformation("SQL: {Sql}", SqlListar);
         using var conn = GetDBConn();
         return await conn.QueryAsync<Cliente>(SqlListar);
     }
 
     public async Task<Cliente?> ObtenerPorCuitAsync(string cuit)
     {
-        _logger.LogDebug("Buscando cliente por CUIT {Cuit}", cuit);
+        _logger.LogInformation("SQL: {Sql} | params: {@Params}", SqlPorCuit, new { cuit });
         using var conn = GetDBConn();
         return await conn.QueryFirstOrDefaultAsync<Cliente>(SqlPorCuit, new { cuit });
     }

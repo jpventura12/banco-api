@@ -29,14 +29,14 @@ public class CuentaRepository : BaseRepository, ICuentaRepository
 
     public async Task<Cuenta?> ObtenerPorIdAsync(int id)
     {
-        _logger.LogDebug("Buscando cuenta por id {Id}", id);
+        _logger.LogInformation("SQL: {Sql} | params: {@Params}", SqlPorId, new { id });
         using var conn = GetDBConn();
         return await conn.QueryFirstOrDefaultAsync<Cuenta>(SqlPorId, new { id });
     }
 
     public async Task<IEnumerable<Cuenta>> ListarPorClienteAsync(int idCliente)
     {
-        _logger.LogDebug("Listando cuentas del cliente {IdCliente}", idCliente);
+        _logger.LogInformation("SQL: {Sql} | params: {@Params}", SqlPorCliente, new { idCliente });
         using var conn = GetDBConn();
         return await conn.QueryAsync<Cuenta>(SqlPorCliente, new { idCliente });
     }

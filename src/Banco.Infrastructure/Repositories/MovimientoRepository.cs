@@ -25,7 +25,7 @@ public class MovimientoRepository : BaseRepository, IMovimientoRepository
 
     public async Task<IEnumerable<Movimiento>> ListarPorCuentaAsync(int idCuenta)
     {
-        _logger.LogDebug("Listando movimientos de la cuenta {IdCuenta}", idCuenta);
+        _logger.LogInformation("SQL: {Sql} | params: {@Params}", SqlPorCuenta, new { idCuenta });
         using var conn = GetDBConn();
         return await conn.QueryAsync<Movimiento>(SqlPorCuenta, new { idCuenta });
     }
