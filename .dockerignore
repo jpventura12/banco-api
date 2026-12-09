@@ -1,0 +1,35 @@
+# Artefactos de build (se regeneran dentro de la imagen)
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# IDE / editor
+.vs/
+.idea/
+*.user
+*.suo
+
+# Control de versiones
+.git/
+.gitignore
+
+# Bases SQLite locales y logs (no van a la imagen)
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.db-journal
+data/
+logs/
+
+# Tests y resultados
+TestResults/
+src/Banco.UnitTests/
+
+# Docs de estudio/defensa
+*.md
+!README.md
+
+# Docker
+Dockerfile
+.dockerignore
