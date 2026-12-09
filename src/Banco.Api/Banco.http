@@ -1,0 +1,37 @@
+### Banco API - cliente de prueba
+### Levantá la API primero:  dotnet run --no-launch-profile  (o F5)
+### Base URL (ajustá el puerto si usás otro):
+@baseUrl = http://localhost:5080
+
+### -----------------------------------------------------------------------
+### 1) Health check (§7, §11) -> JSON con el estado de cada servicio
+GET {{baseUrl}}/health
+
+### -----------------------------------------------------------------------
+### 2) Listado de clientes (endpoint 1)
+GET {{baseUrl}}/api/clientes
+
+### -----------------------------------------------------------------------
+### 3) Cliente por CUIT, con cuentas + situación BCRA (endpoint 2)
+###    Mandamos nuestro propio X-Correlation-ID para seguir la traza en el log.
+GET {{baseUrl}}/api/clientes/30546689979
+X-Correlation-ID: TRAZA-MANUAL-1
+
+### 3b) MISMO CUIT otra vez -> en el log debe salir "Cache HIT" y NO llamar al BCRA
+GET {{baseUrl}}/api/clientes/30546689979
+X-Correlation-ID: TRAZA-MANUAL-2
+
+### -----------------------------------------------------------------------
+### 4) Cuenta + movimientos (endpoint 3)
+GET {{baseUrl}}/api/cuentas/6
+
+### -----------------------------------------------------------------------
+### 5) Casos de error
+### 5a) CUIT que no existe -> 404 { mensajeError: { error, trackingNumber } }
+GET {{baseUrl}}/api/clientes/99999999999
+
+### 5b) CUIT inválido (no son 11 dígitos) -> 400, lo frena el [Cuit]
+GET {{baseUrl}}/api/clientes/abc
+
+### 5c) Sin mandar header: la respuesta trae un X-Correlation-ID generado (GUID)
+GET {{baseUrl}}/api/clientes
