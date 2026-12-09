@@ -1,0 +1,81 @@
+{
+  "info": {
+    "name": "Banco API",
+    "description": "Colección de prueba de la API Banco (BCRA). Ajustá la variable baseUrl al puerto donde corre la API (5066 con `dotnet run`, 8080 en Docker). Las variables cuit y cuentaId usan datos del seed (database/seed.sql).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5066" },
+    { "key": "cuit", "value": "30546689979" },
+    { "key": "cuentaId", "value": "6" }
+  ],
+  "item": [
+    {
+      "name": "1) Health - estado de cada servicio (§7, §11)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] },
+        "description": "Devuelve JSON con el estado general y el de cada servicio (sqlite y bcra-circuit). El estado del circuito hacia el BCRA se refleja acá."
+      }
+    },
+    {
+      "name": "2) Listado de clientes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/clientes", "host": ["{{baseUrl}}"], "path": ["api", "clientes"] },
+        "description": "Endpoint 1. Sin header X-Correlation-ID: la respuesta trae uno generado (GUID)."
+      }
+    },
+    {
+      "name": "3) Cliente por CUIT (cuentas + BCRA) - 1er request (MISS)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Correlation-ID", "value": "TRAZA-MANUAL-1" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/clientes/{{cuit}}", "host": ["{{baseUrl}}"], "path": ["api", "clientes", "{{cuit}}"] },
+        "description": "Endpoint 2. Primer request del CUIT: en el log sale 'Cache MISS' y se llama al BCRA. Mandamos nuestro X-Correlation-ID para seguir la traza."
+      }
+    },
+    {
+      "name": "3b) Cliente por CUIT - 2do request mismo CUIT (HIT)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Correlation-ID", "value": "TRAZA-MANUAL-2" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/clientes/{{cuit}}", "host": ["{{baseUrl}}"], "path": ["api", "clientes", "{{cuit}}"] },
+        "description": "Mismo CUIT otra vez: en el log sale 'Cache HIT' y NO se vuelve a llamar al BCRA."
+      }
+    },
+    {
+      "name": "4) Cuenta + movimientos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/cuentas/{{cuentaId}}", "host": ["{{baseUrl}}"], "path": ["api", "cuentas", "{{cuentaId}}"] },
+        "description": "Endpoint 3. Cuenta con sus movimientos."
+      }
+    },
+    {
+      "name": "5a) Error - CUIT inexistente (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/clientes/99999999999", "host": ["{{baseUrl}}"], "path": ["api", "clientes", "99999999999"] },
+        "description": "Devuelve 404 con { mensajeError: { error, trackingNumber } }."
+      }
+    },
+    {
+      "name": "5b) Error - CUIT inválido (400)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/clientes/abc", "host": ["{{baseUrl}}"], "path": ["api", "clientes", "abc"] },
+        "description": "No son 11 dígitos: lo frena la validación [Cuit] y devuelve 400 con el mismo formato de error."
+      }
+    }
+  ]
+}
