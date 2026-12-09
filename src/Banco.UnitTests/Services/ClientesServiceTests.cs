@@ -4,7 +4,7 @@ public class ClientesServiceTests
 {
     private readonly Mock<IClienteRepository> _clienteRepo = new();
     private readonly Mock<ICuentaRepository> _cuentaRepo = new();
-    private readonly Mock<IBcraService> _bcra = new();
+    private readonly Mock<IBcraClient> _bcra = new();
     private readonly ClientesService _service;
 
     public ClientesServiceTests()

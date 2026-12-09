@@ -14,18 +14,18 @@ namespace Banco.Infrastructure.Bcra;
 /// Cachea por CUIT (§6) y, si el BCRA está caído, devuelve una situación
 /// degradada (fallback, §11) sin cachear el fallo.
 /// </summary>
-public class BcraService : IBcraService
+public class BcraClient : IBcraClient
 {
     private readonly HttpClient _httpClient;
     private readonly ICacheService _cache;
     private readonly CacheOptions _cacheOptions;
-    private readonly ILogger<BcraService> _logger;
+    private readonly ILogger<BcraClient> _logger;
 
-    public BcraService(
+    public BcraClient(
         HttpClient httpClient,
         ICacheService cache,
         IOptions<CacheOptions> cacheOptions,
-        ILogger<BcraService> logger)
+        ILogger<BcraClient> logger)
     {
         _httpClient = httpClient;
         _cache = cache;

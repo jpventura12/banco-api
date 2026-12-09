@@ -2,7 +2,7 @@ namespace Banco.Infrastructure.Bcra.Models;
 
 // Modelos internos de Infrastructure que reflejan la respuesta JSON del BCRA.
 // Solo se incluyen los campos que usamos; Newtonsoft ignora el resto.
-// No se exponen hacia afuera: BcraService los traduce a SituacionBcraDto (Application).
+// No se exponen hacia afuera: BcraClient los traduce a SituacionBcraDto (Application).
 
 public class BcraDeudasResponse
 {

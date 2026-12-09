@@ -11,18 +11,18 @@ public class ClientesService : IClientesService
 {
     private readonly IClienteRepository _clienteRepository;
     private readonly ICuentaRepository _cuentaRepository;
-    private readonly IBcraService _bcraService;
+    private readonly IBcraClient _bcraClient;
     private readonly ILogger<ClientesService> _logger;
 
     public ClientesService(
         IClienteRepository clienteRepository,
         ICuentaRepository cuentaRepository,
-        IBcraService bcraService,
+        IBcraClient bcraClient,
         ILogger<ClientesService> logger)
     {
         _clienteRepository = clienteRepository;
         _cuentaRepository = cuentaRepository;
-        _bcraService = bcraService;
+        _bcraClient = bcraClient;
         _logger = logger;
     }
 
@@ -42,7 +42,7 @@ public class ClientesService : IClientesService
         }
 
         var cuentas = await _cuentaRepository.ListarPorClienteAsync(cliente.Id);
-        var situacion = await _bcraService.ObtenerSituacionAsync(cuit);
+        var situacion = await _bcraClient.ObtenerSituacionAsync(cuit);
 
         return new ClienteDetalleDto
         {

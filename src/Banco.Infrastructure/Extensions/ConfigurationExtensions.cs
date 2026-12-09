@@ -49,7 +49,7 @@ public static class ConfigurationExtensions
         services.AddSingleton<ICircuitBreakerPolicy>((ICircuitBreakerPolicy)circuitBreaker);
 
         services
-            .AddHttpClient<IBcraService, BcraService>(client =>
+            .AddHttpClient<IBcraClient, BcraClient>(client =>
             {
                 client.BaseAddress = new Uri(bcraOptions.BaseAddress);
             })

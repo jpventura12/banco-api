@@ -22,7 +22,7 @@ public class BcraResilienceTests
             .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
 
         var provider = BuildProvider(handler.Object, retryCount: 2, cbFailures: 5);
-        var bcra = provider.GetRequiredService<IBcraService>();
+        var bcra = provider.GetRequiredService<IBcraClient>();
 
         var resultado = await bcra.ObtenerSituacionAsync("30546689979");
 
@@ -42,7 +42,7 @@ public class BcraResilienceTests
             .ReturnsAsync(() => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
 
         var provider = BuildProvider(handler.Object, retryCount: 2, cbFailures: 2);
-        var bcra = provider.GetRequiredService<IBcraService>();
+        var bcra = provider.GetRequiredService<IBcraClient>();
         var breaker = provider.GetRequiredService<ICircuitBreakerPolicy>();
 
         var resultado = await bcra.ObtenerSituacionAsync("30546689979");
@@ -61,7 +61,7 @@ public class BcraResilienceTests
             .ThrowsAsync(new HttpRequestException("BCRA caído"));
 
         var provider = BuildProvider(handler.Object, retryCount: 1, cbFailures: 5);
-        var bcra = provider.GetRequiredService<IBcraService>();
+        var bcra = provider.GetRequiredService<IBcraClient>();
 
         var resultado = await bcra.ObtenerSituacionAsync("30546689979");
 
@@ -92,7 +92,7 @@ public class BcraResilienceTests
 
         // Reemplaza SOLO el handler HTTP por el mock; las políticas de Polly
         // (retry/circuit breaker/timeout) registradas por AddInfrastructure quedan.
-        services.AddHttpClient<IBcraService, BcraService>()
+        services.AddHttpClient<IBcraClient, BcraClient>()
             .ConfigurePrimaryHttpMessageHandler(() => handler);
 
         return services.BuildServiceProvider();

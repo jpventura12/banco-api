@@ -21,7 +21,7 @@ public class BcraCacheTests
                 ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
             .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.NotFound));
 
-        var service = CrearBcraService(handler.Object);
+        var service = CrearBcraClient(handler.Object);
 
         var primera = await service.ObtenerSituacionAsync(cuit);
         var segunda = await service.ObtenerSituacionAsync(cuit);
@@ -36,7 +36,7 @@ public class BcraCacheTests
             ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>());
     }
 
-    private static BcraService CrearBcraService(HttpMessageHandler handler)
+    private static BcraClient CrearBcraClient(HttpMessageHandler handler)
     {
         var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.bcra.gob.ar/") };
         var cache = new MemoryCacheService(
@@ -44,6 +44,6 @@ public class BcraCacheTests
             new Mock<ILogger<MemoryCacheService>>().Object);
         var options = Options.Create(new CacheOptions { BcraExpirationSeconds = 300 });
 
-        return new BcraService(httpClient, cache, options, new Mock<ILogger<BcraService>>().Object);
+        return new BcraClient(httpClient, cache, options, new Mock<ILogger<BcraClient>>().Object);
     }
 }
